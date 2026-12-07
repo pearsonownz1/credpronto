@@ -85,7 +85,7 @@ describe("service checkboxes", () => {
     expect(rule).toContain("border-radius: 4px");
     expect(rule).toContain("background: #ffffff");
     expect(css).toContain(".service-check:checked + .service-check-mark");
-    expect(css).toMatch(/\.service-check:checked\s*\{[^}]*background:\s*#1f5eff/);
+    expect(css).toMatch(/\.service-check:checked\s*\{[^}]*background:\s*#4f6bed/);
     expect(css).toMatch(/\.service-check-mark\s*\{[^}]*color:\s*#ffffff/);
 
     const markup = html(null);

@@ -8,12 +8,14 @@ import {
   type ContactField,
   type ContactFieldErrors,
 } from "@/lib/contact/validate";
+import { LEAD_SERVICE_LABELS, LEAD_SERVICES } from "@/lib/ops/catalog";
 
 const INITIAL = {
   name: "",
   email: "",
   company: "",
   orderNumber: "",
+  service: "",
   message: "",
   website: "",
 };
@@ -21,7 +23,7 @@ const INITIAL = {
 type Fields = typeof INITIAL;
 
 const inputClass =
-  "h-11 w-full rounded-[4px] border border-[#D5DBE7] bg-white px-3 text-[15px] text-ink outline-none focus:border-[#1F5EFF]";
+  "h-11 w-full rounded-[4px] border border-[#D5DDE6] bg-white px-3 text-[15px] text-ink outline-none focus:border-[#4F6BED]";
 
 export function ContactForm() {
   const [fields, setFields] = useState<Fields>(INITIAL);
@@ -32,7 +34,7 @@ export function ContactForm() {
 
   function update(key: keyof Fields, value: string) {
     setFields((current) => ({ ...current, [key]: value }));
-    if (key !== "website") {
+    if (key !== "website" && key !== "service") {
       setErrors((current) => {
         if (!current[key as ContactField]) return current;
         const next = { ...current };
@@ -66,6 +68,7 @@ export function ContactForm() {
           ...(parsed.value.company ? { company: parsed.value.company } : {}),
           ...(parsed.value.orderNumber ? { orderNumber: parsed.value.orderNumber } : {}),
           message: parsed.value.message,
+          ...(fields.service ? { service: fields.service } : {}),
           ...(fields.website.trim() ? { website: fields.website } : {}),
         }),
       });
@@ -139,6 +142,26 @@ export function ContactForm() {
           onChange={(value) => update("orderNumber", value)}
         />
       </div>
+      <label className="block" htmlFor="contact-service">
+        <span className="mb-1.5 block text-[13px] font-semibold">
+          What do you need? <span className="font-normal text-ink-muted">(optional)</span>
+        </span>
+        <select
+          id="contact-service"
+          name="service"
+          data-testid="contact-service"
+          value={fields.service}
+          onChange={(event) => update("service", event.target.value)}
+          className={inputClass}
+        >
+          <option value="">Choose one</option>
+          {LEAD_SERVICES.map((service) => (
+            <option key={service} value={service}>
+              {LEAD_SERVICE_LABELS[service]}
+            </option>
+          ))}
+        </select>
+      </label>
       <label className="block" htmlFor="contact-message">
         <FieldLabel required>How can we help?</FieldLabel>
         <textarea

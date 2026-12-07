@@ -7,7 +7,7 @@ import { customerEmailError } from "@/lib/flow/customer-email";
 import { useStoredEmail } from "./use-order";
 
 const fieldClass =
-  "h-11 w-full rounded-[4px] border border-[#D5DBE7] bg-white px-3 text-[15px] text-ink outline-none focus:border-[#1F5EFF]";
+  "h-11 w-full rounded-[4px] border border-[#D5DDE6] bg-white px-3 text-[15px] text-ink outline-none focus:border-[#4F6BED]";
 
 export function OrderAccountCard({
   orderToken,
@@ -107,7 +107,7 @@ export function OrderAccountCard({
   }
 
   return (
-    <section data-testid="account-card" className="mt-4 rounded-[4px] border border-[#D5DBE7] bg-white p-4">
+    <section data-testid="account-card" className="mt-4 rounded-[4px] border border-[#D5DDE6] bg-white p-4">
       <h2 className="text-[15px] font-semibold">Create your account to track your order</h2>
       <p className="mt-1 text-[13px] text-ink-muted">Use an email and password, or a magic link.</p>
       <form
@@ -145,7 +145,7 @@ export function OrderAccountCard({
         <button
           type="submit"
           disabled={busy}
-          className="inline-flex h-11 items-center justify-center rounded-[4px] bg-[#1F5EFF] text-[15px] font-semibold text-white disabled:opacity-60"
+          className="inline-flex h-11 items-center justify-center rounded-[4px] bg-[#4F6BED] text-[15px] font-semibold text-white disabled:opacity-60"
         >
           {busy ? "Working…" : mode === "sign-in" ? "Log in" : "Create account"}
         </button>
@@ -156,7 +156,7 @@ export function OrderAccountCard({
           type="submit"
           data-testid="account-magic-link"
           disabled={busy}
-          className="h-11 w-full rounded-[4px] border border-[#1F5EFF] bg-white text-[15px] font-semibold text-[#1F5EFF] disabled:opacity-60"
+          className="h-11 w-full rounded-[4px] border border-[#4F6BED] bg-white text-[15px] font-semibold text-[#4F6BED] disabled:opacity-60"
         >
           Email me a magic link
         </button>

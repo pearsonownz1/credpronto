@@ -53,7 +53,7 @@ export function CorrectionQueue({
               href={item.href}
               aria-current={active ? "page" : undefined}
               data-testid={`correction-filter-${item.id}`}
-              className={`h-8 rounded-[3px] px-3 leading-8 ${active ? "bg-[#eaf0ff] font-semibold text-primary" : "text-ink-muted"}`}
+              className={`h-8 rounded-[3px] px-3 leading-8 ${active ? "bg-[#eef2ff] font-semibold text-primary" : "text-ink-muted"}`}
             >
               {item.label}
             </Link>

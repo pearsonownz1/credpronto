@@ -134,7 +134,7 @@ describe("quote step actions", () => {
     expect(html).toContain('data-testid="account-card"');
     expect(html).toContain('data-testid="continue"');
     expect(html.indexOf('data-testid="account-card"')).toBeLessThan(html.indexOf('data-testid="continue"'));
-    expect(html).toContain("#1F5EFF");
+    expect(html).toContain("#4F6BED");
     expect(html).toContain("rounded-[4px]");
   });
 

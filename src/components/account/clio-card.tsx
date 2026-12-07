@@ -6,13 +6,13 @@ const primary =
 const dangerButton =
   "inline-flex items-center rounded-[var(--cp-radius)] border border-line bg-white px-3 py-[7px] text-[13px] font-semibold text-[#b42318] disabled:opacity-60";
 const statusBadge =
-  "inline-block shrink-0 rounded-[var(--cp-radius)] border border-[#c9d6ff] bg-[#eaf0ff] px-[9px] py-[3px] text-[12px] font-semibold text-primary";
+  "inline-block shrink-0 rounded-[var(--cp-radius)] border border-[#c9d6ff] bg-[#eef2ff] px-[9px] py-[3px] text-[12px] font-semibold text-primary";
 
 function AppMark({ mark }: { mark: string }) {
   return (
     <span
       aria-hidden="true"
-      className="inline-flex size-9 shrink-0 items-center justify-center rounded-[var(--cp-radius)] bg-[#eaf0ff] text-sm font-bold text-primary"
+      className="inline-flex size-9 shrink-0 items-center justify-center rounded-[var(--cp-radius)] bg-[#eef2ff] text-sm font-bold text-primary"
     >
       {mark}
     </span>

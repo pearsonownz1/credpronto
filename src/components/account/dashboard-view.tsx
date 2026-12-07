@@ -30,7 +30,7 @@ const ACTION_LINK =
   "relative z-10 whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2";
 
 const TONE: Record<ChipTone, string> = {
-  blue: "bg-[#eaf0ff] text-primary",
+  blue: "bg-[#eef2ff] text-primary",
   warn: "bg-[#fff4e5] text-[#b45309]",
   neutral: "bg-[#eef0f4] text-[#4b5563]",
   ok: "bg-[#e8f6f0] text-[var(--cp-ok)]",
@@ -141,7 +141,7 @@ export function DashboardView() {
                 className={`shrink-0 border-b-2 pb-1 ${selected ? "border-ink font-semibold text-ink" : "border-transparent text-ink-muted"}`}
               >
                 {item.label}
-                <span className="ml-[5px] rounded-lg bg-[#f6f7f9] px-[7px] py-px text-[11px] font-normal">{count}</span>
+                <span className="ml-[5px] rounded-lg bg-[#f8fafc] px-[7px] py-px text-[11px] font-normal">{count}</span>
               </button>
             );
           })}
@@ -322,7 +322,7 @@ function NextStep({ view }: { view: OrderPresentation }) {
 
 function IconBox({ children }: { children: React.ReactNode }) {
   return (
-    <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-[var(--cp-radius)] bg-[#eaf0ff] text-primary">
+    <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-[var(--cp-radius)] bg-[#eef2ff] text-primary">
       {children}
     </span>
   );

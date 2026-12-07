@@ -102,9 +102,9 @@ test("adding an evaluation keeps the certified translation painted", async ({ pa
   const evaluate = page.getByTestId("evaluate-document");
   const download = page.getByTestId("download-certified");
   await expect(evaluate).toHaveText("Evaluate Document");
-  await expect(evaluate).toHaveCSS("background-color", "rgb(31, 94, 255)");
+  await expect(evaluate).toHaveCSS("background-color", "rgb(79, 107, 237)");
   await expect(evaluate).toHaveCSS("color", "rgb(255, 255, 255)");
-  await expect(download).toHaveCSS("background-color", "rgb(31, 94, 255)");
+  await expect(download).toHaveCSS("background-color", "rgb(79, 107, 237)");
   await expect(download).toHaveCSS("color", "rgb(255, 255, 255)");
   await evaluate.click();
 

@@ -164,7 +164,7 @@ export function BillingPanel() {
                 stripe={stripePromise}
                 options={{
                   clientSecret: secret,
-                  appearance: { theme: "stripe", variables: { colorPrimary: "#1f5eff", borderRadius: "4px" } },
+                  appearance: { theme: "stripe", variables: { colorPrimary: "#4f6bed", borderRadius: "4px" } },
                 }}
               >
                 <CardForm

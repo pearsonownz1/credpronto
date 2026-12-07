@@ -52,12 +52,12 @@ export function AccountShell({
 
   return (
     <ShellContext.Provider value={{ account, orders, ordersError, now, query, setQuery }}>
-      <div className="preview-theme flex min-h-dvh bg-[#f6f7f9] text-ink">
+      <div className="preview-theme flex min-h-dvh bg-[#f8fafc] text-ink">
         {open ? (
           <button
             type="button"
             aria-label="Close menu"
-            className="fixed inset-0 z-30 bg-[#0b1220]/30 md:hidden"
+            className="fixed inset-0 z-30 bg-[#1e293b]/30 md:hidden"
             onClick={() => setOpen(false)}
           />
         ) : null}
@@ -161,7 +161,7 @@ function AccountMenu({ account, compact = false }: { account: Account; compact?:
         onClick={() => setOpen((value) => !value)}
         className="flex w-full items-center gap-2.5 px-2 py-2 text-left text-[13.5px]"
       >
-        <span className="inline-flex size-[30px] items-center justify-center rounded-full bg-[#eaf0ff] text-xs font-bold text-primary">
+        <span className="inline-flex size-[30px] items-center justify-center rounded-full bg-[#eef2ff] text-xs font-bold text-primary">
           {initials(account.name)}
         </span>
         {compact ? null : (
@@ -178,12 +178,12 @@ function AccountMenu({ account, compact = false }: { account: Account; compact?:
             <p className="truncate">{account.email}</p>
           </div>
           {account.isAdmin ? (
-            <Link href="/admin" role="menuitem" className="block rounded-[3px] px-3 py-2 hover:bg-[#f6f7f9]">
+            <Link href="/admin" role="menuitem" className="block rounded-[3px] px-3 py-2 hover:bg-[#f8fafc]">
               Admin
             </Link>
           ) : null}
           <form action={signOut}>
-            <button type="submit" role="menuitem" className="block w-full rounded-[3px] px-3 py-2 text-left hover:bg-[#f6f7f9]">
+            <button type="submit" role="menuitem" className="block w-full rounded-[3px] px-3 py-2 text-left hover:bg-[#f8fafc]">
               Sign out
             </button>
           </form>
@@ -213,7 +213,7 @@ function NavLink({
       href={href}
       data-testid={testId}
       onClick={onClick}
-      className={`flex items-center gap-2.5 rounded-[var(--cp-radius)] px-2.5 py-2 text-sm ${active ? "bg-[#eaf0ff] font-semibold text-primary" : "text-[#374151]"}`}
+      className={`flex items-center gap-2.5 rounded-[var(--cp-radius)] px-2.5 py-2 text-sm ${active ? "bg-[#eef2ff] font-semibold text-primary" : "text-[#374151]"}`}
     >
       {icon}
       {children}

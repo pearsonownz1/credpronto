@@ -3,7 +3,7 @@ import { Wordmark } from "@/components/wordmark";
 
 export function Forbidden() {
   return (
-    <main data-testid="forbidden" className="preview-theme flex min-h-dvh flex-col items-center justify-center bg-[#f6f7f9] px-6 text-center text-ink">
+    <main data-testid="forbidden" className="preview-theme flex min-h-dvh flex-col items-center justify-center bg-[#f8fafc] px-6 text-center text-ink">
       <Wordmark />
       <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.06em] text-ink-muted">403</p>
       <h1 className="mt-2 text-[26px] tracking-[-0.6px]">You don&apos;t have access to admin</h1>

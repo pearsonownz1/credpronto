@@ -959,7 +959,7 @@ function ViewerWorkspace({
                 data-testid="edit-translation"
                 aria-pressed={editing}
                 className={`inline-flex h-[34px] items-center rounded-[var(--cp-radius)] border px-3 text-[13px] font-semibold ${
-                  editing ? "border-primary bg-[#eaf0ff] text-primary" : "border-line bg-bg text-ink"
+                  editing ? "border-primary bg-[#eef2ff] text-primary" : "border-line bg-bg text-ink"
                 }`}
                 onClick={() => {
                   setEditing((value) => !value);

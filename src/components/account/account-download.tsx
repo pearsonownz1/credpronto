@@ -34,7 +34,7 @@ export function AccountDownload({
         data-testid={`download-${orderId}`}
         disabled={pending}
         onClick={() => void onClick()}
-        className="inline-flex h-9 items-center justify-center rounded-[4px] bg-[#1F5EFF] px-3 text-[13px] font-semibold text-white disabled:opacity-60"
+        className="inline-flex h-9 items-center justify-center rounded-[4px] bg-[#4F6BED] px-3 text-[13px] font-semibold text-white disabled:opacity-60"
       >
         {pending ? "Preparing…" : "Download"}
       </button>

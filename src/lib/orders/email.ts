@@ -97,6 +97,24 @@ async function send(
   return { sent: true, skipped: false };
 }
 
+/** A plain-text email written or approved by staff on the Agent Ops desk. Replies go to support. */
+export async function sendPlainEmail(input: { to: string; subject: string; text: string }): Promise<SendResult> {
+  const client = mailer();
+  if (!client) return { sent: false, skipped: true, detail: "RESEND_API_KEY or EMAIL_FROM is unset" };
+  const { error } = await client.resend.emails.send({
+    from: client.from,
+    to: input.to,
+    replyTo: CONTACT_TO,
+    subject: oneLine(input.subject).slice(0, 200),
+    text: input.text,
+  });
+  if (error) {
+    console.error(`email failed: ${error.message}`);
+    return { sent: false, skipped: false, detail: error.message };
+  }
+  return { sent: true, skipped: false };
+}
+
 export function buildContactEmail(input: ContactMessage): {
   to: string;
   replyTo: string;

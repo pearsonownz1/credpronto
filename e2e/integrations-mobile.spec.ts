@@ -28,7 +28,7 @@ test("phone integrations opens from the account menu", async ({ page }) => {
   await expect(page.getByText("Expert letter")).toHaveCount(0);
   const blueButtons = await page.locator("button:visible").evaluateAll((buttons) =>
     buttons
-      .filter((button) => getComputedStyle(button).backgroundColor === "rgb(31, 94, 255)")
+      .filter((button) => getComputedStyle(button).backgroundColor === "rgb(79, 107, 237)")
       .map((button) => (button.textContent ?? "").replace(/\s+/g, " ").trim()),
   );
   expect(blueButtons).toEqual(["Create key", "Send test", "Export CSV"]);

@@ -63,7 +63,7 @@ test("integrations shows keys, webhook, card, orders, and quick start", async ({
 
   const blueButtons = await page.locator("button:visible").evaluateAll((buttons) =>
     buttons
-      .filter((button) => getComputedStyle(button).backgroundColor === "rgb(31, 94, 255)")
+      .filter((button) => getComputedStyle(button).backgroundColor === "rgb(79, 107, 237)")
       .map((button) => (button.textContent ?? "").replace(/\s+/g, " ").trim()),
   );
   expect(blueButtons).toEqual(["Create key", "Send test", "Export CSV"]);

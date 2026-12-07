@@ -317,7 +317,7 @@ export function IntegrationsPanel() {
                     key={event}
                     data-testid={`event-${event}`}
                     data-available={isLiveWebhookEvent(event) ? "true" : "false"}
-                    className="mb-1.5 mr-1.5 inline-block rounded-[var(--cp-radius)] border border-[#c9d6ff] bg-[#eaf0ff] px-[9px] py-[3px] font-mono text-[11.5px] text-primary"
+                    className="mb-1.5 mr-1.5 inline-block rounded-[var(--cp-radius)] border border-[#c9d6ff] bg-[#eef2ff] px-[9px] py-[3px] font-mono text-[11.5px] text-primary"
                   >
                     {event}
                   </span>
@@ -394,10 +394,10 @@ export function IntegrationsPanel() {
                       appearance: {
                         theme: "stripe",
                         variables: {
-                          colorPrimary: "#1f5eff",
+                          colorPrimary: "#4f6bed",
                           borderRadius: "4px",
                           colorBackground: "#ffffff",
-                          colorText: "#0b1220",
+                          colorText: "#1e293b",
                         },
                       },
                     }}

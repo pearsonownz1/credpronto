@@ -36,7 +36,7 @@ describe("create account card", () => {
     expect(html).not.toContain("readOnly");
     expect(html).toContain("Create account &amp; continue");
     expect(html).toContain("h-12");
-    expect(html).toContain("#1F5EFF");
+    expect(html).toContain("#4F6BED");
     expect(html).toContain("Email me a sign-in link instead");
     expect(html).toContain('href="/sign-in?next=%2Ftranslate"');
     expect(html).toContain("Already have an account? Sign in");

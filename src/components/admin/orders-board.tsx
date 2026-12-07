@@ -105,7 +105,7 @@ export function OrdersBoard({
                 data-testid={`bucket-${item.id}`}
                 aria-pressed={bucket === item.id}
                 onClick={() => setBucket(item.id)}
-                className={`h-8 rounded-[3px] px-3 ${bucket === item.id ? "bg-[#eaf0ff] font-semibold text-primary" : "text-ink-muted"}`}
+                className={`h-8 rounded-[3px] px-3 ${bucket === item.id ? "bg-[#eef2ff] font-semibold text-primary" : "text-ink-muted"}`}
               >
                 {item.label}
               </button>

@@ -756,7 +756,7 @@ export function OrderStudio({
       </div>
 
       {confirmRefund ? (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-[#0b1220]/40 px-4">
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-[#1e293b]/40 px-4">
           <div role="dialog" aria-modal="true" aria-labelledby="refund-title" className="w-full max-w-md rounded-[var(--cp-radius)] bg-white p-5">
             <h2 id="refund-title" className="text-lg font-semibold">
               Refund this order?
