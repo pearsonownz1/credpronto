@@ -33,7 +33,7 @@ export async function POST(request: Request) {
           }
         });
       }
-      return json({ ok: true, message: result.message });
+      return json({ ok: true, message: result.message, ...(result.data !== undefined ? { data: result.data } : {}) });
     } catch (error) {
       if (error instanceof OpsTablesMissingError) throw new HttpError(error.message, 503);
       throw error;

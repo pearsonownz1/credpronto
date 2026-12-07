@@ -14,7 +14,7 @@ export type OpsEvent = {
   leadId: string | null;
 };
 
-export type ApprovalKind = "outreach_message" | "quote" | "sequence" | "target_list" | "marketing_piece";
+export type ApprovalKind = "outreach_message" | "quote" | "sequence" | "target_list" | "marketing_piece" | "cart_reminder";
 
 export type OpsApproval = {
   id: string;
@@ -43,7 +43,7 @@ export type OpsMessage = {
   leadId: string | null;
   channel: "email" | "sms" | "linkedin";
   direction: "out" | "in";
-  purpose: "outreach" | "quote" | "sequence" | "reply";
+  purpose: "outreach" | "quote" | "sequence" | "reply" | "cart_reminder";
   subject: string | null;
   body: string;
   status: string;
@@ -56,7 +56,7 @@ export type OpsMessage = {
 
 export type OpsLead = {
   id: string;
-  source: "form" | "chat" | "outbound" | "manual";
+  source: "form" | "chat" | "outbound" | "manual" | "cart";
   stage: LeadStage;
   name: string;
   email: string | null;
@@ -97,7 +97,7 @@ export type OpsPiece = {
   channel: string;
   title: string;
   body: string;
-  status: "pending_approval" | "approved" | "sent_back" | "ready" | "published";
+  status: "pending_approval" | "approved" | "sent_back" | "ready" | "published" | "posted";
   parentId: string | null;
   publishedUrl: string | null;
   publishedAt: string | null;
@@ -170,6 +170,24 @@ export type OpsCorrection = {
   fixedAt: string | null;
 };
 
+export type OpsShipment = {
+  id: string;
+  orderId: string;
+  orderRef: string;
+  service: string | null;
+  amountCents: number | null;
+  trackingNumber: string | null;
+  trackingUrl: string | null;
+  labelUrl: string | null;
+  trackingStatus: string | null;
+  trackingDetail: string | null;
+  deliveredAt: string | null;
+  boughtByName: string | null;
+  createdAt: string;
+};
+
+export type OpsAdDay = { day: string; impressions: number; clicks: number; costCents: number };
+
 export type OpsLearningRun = {
   id: string;
   weekStart: string;
@@ -217,6 +235,10 @@ export type OpsSetup = {
   ai: boolean;
   email: boolean;
   model: string;
+  /** False until the integrations migration has been applied. */
+  integrationTables: boolean;
+  /** Ids of the services that are connected under Settings. */
+  connected: string[];
 };
 
 export type OpsState = {
@@ -235,5 +257,7 @@ export type OpsState = {
   orders: OpsOrder[];
   corrections: OpsCorrection[];
   learning: OpsLearningRun[];
+  shipments: OpsShipment[];
+  adDays: OpsAdDay[];
   status: { agentsOnline: number; agentsTotal: number; eventsPerMinute: number };
 };

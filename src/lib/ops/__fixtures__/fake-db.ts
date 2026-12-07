@@ -22,7 +22,7 @@ const CLOCK_COLUMNS: Record<string, string[]> = {
   ops_tickets: ["created_at", "updated_at"],
 };
 
-const UNIQUE: Record<string, string> = { ops_pipeline_records: "order_id", ops_learning_runs: "week_start" };
+const UNIQUE: Record<string, string> = { ops_pipeline_records: "order_id", ops_learning_runs: "week_start", ops_integrations: "id" };
 
 /** contact -> organization is the only embedded read the tested code makes. */
 const PARENTS: Record<string, { table: string; key: string }> = {
@@ -31,7 +31,7 @@ const PARENTS: Record<string, { table: string; key: string }> = {
 
 class Query implements PromiseLike<{ data: unknown; error: { message: string; code?: string } | null; count?: number }> {
   private filters: Filter[] = [];
-  private mode: "select" | "insert" | "update" | "upsert" = "select";
+  private mode: "select" | "insert" | "update" | "upsert" | "delete" = "select";
   private payload: Row[] = [];
   private patch: Row = {};
   private returning = false;
@@ -69,6 +69,17 @@ class Query implements PromiseLike<{ data: unknown; error: { message: string; co
   upsert(rows: Row | Row[]) {
     this.mode = "upsert";
     this.payload = Array.isArray(rows) ? rows : [rows];
+    return this;
+  }
+  delete() {
+    this.mode = "delete";
+    return this;
+  }
+  is(column: string, value: null) {
+    return this.where(column, (found) => found == value);
+  }
+  /** Compound filters are not modelled. The tests that reach one do not depend on it. */
+  or() {
     return this;
   }
   update(patch: Row) {
@@ -137,7 +148,7 @@ class Query implements PromiseLike<{ data: unknown; error: { message: string; co
           continue;
         }
         const now = this.store.now();
-        const row: Row = { id: this.store.nextId(), created_at: now, ...DEFAULTS[this.table] };
+        const row: Row = { ...(input.id === undefined ? { id: this.store.nextId() } : {}), created_at: now, ...DEFAULTS[this.table] };
         for (const column of CLOCK_COLUMNS[this.table] ?? []) row[column] = now;
         Object.assign(row, input);
         rows.push(row);
@@ -145,6 +156,9 @@ class Query implements PromiseLike<{ data: unknown; error: { message: string; co
       }
     } else {
       result = rows.filter((row) => this.filters.every((filter) => filter(row)));
+      if (this.mode === "delete") {
+        for (const row of result) rows.splice(rows.indexOf(row), 1);
+      }
       if (this.mode === "update") {
         for (const column of Object.keys(this.patch)) this.use(column);
         for (const row of result) Object.assign(row, this.patch);
@@ -159,7 +173,9 @@ class Query implements PromiseLike<{ data: unknown; error: { message: string; co
       const copy: Row = { ...row };
       for (const embed of this.embeds) {
         const parent = PARENTS[embed];
-        copy[embed] = parent ? (this.store.rows(parent.table).find((item) => item.id === row[parent.key]) ?? null) : null;
+        // An embed with no mapping keeps whatever the seeded row already nests.
+        if (parent) copy[embed] = this.store.rows(parent.table).find((item) => item.id === row[parent.key]) ?? null;
+        else if (!(embed in copy)) copy[embed] = null;
       }
       return copy;
     });

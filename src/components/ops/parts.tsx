@@ -9,6 +9,8 @@ export type Desk = {
   state: OpsState;
   /** Sends one staff action. Resolves true when it worked. The desk reloads either way. */
   act: (action: Record<string, unknown>) => Promise<boolean>;
+  /** Like act, and also returns what the server sent back. */
+  run: (action: Record<string, unknown>) => Promise<{ ok: boolean; data: unknown }>;
   busy: boolean;
   go: (section: SectionId) => void;
 };
@@ -47,6 +49,7 @@ const PATHS: Record<string, string> = {
   activity: "M3 12h4l3-8 4 16 3-8h4",
   agent: "M12 2v3M5 8h14v11H5zM9 13h.01M15 13h.01M9 17h6",
   person: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
+  settings: "M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M16 4v4M10 10v4M18 16v4",
 };
 
 export function Icon({ name, size = 15 }: { name: string; size?: number }) {
@@ -317,7 +320,7 @@ export function AgentCard({ agent, full }: { agent: Agent; full?: boolean }) {
         <span className={`ops-dot ${dot}`} />
         <span className="ops-h">{agent.name}</span>
         <span className={`ops-pill ${agent.actor === "claude" ? "claude" : "person"}`}>
-          {agent.actor === "claude" ? "AI agent" : agent.actor === "staff" ? "CredPronto staff" : "Customer"}
+          {agent.actor === "claude" ? (agent.usesModel === false ? "Automatic step" : "AI agent") : agent.actor === "staff" ? "CredPronto staff" : "Customer"}
         </span>
       </div>
       <div className="ops-chips" style={{ gap: 5 }}>

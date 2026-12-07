@@ -96,7 +96,7 @@ describe("ops state", () => {
   });
 
   it("shows no lead or support numbers until the Agent Ops tables exist", () => {
-    const bare = buildOpsState(emptyRaw({ tables: false, ai: false, email: false, model: "m" }), NOW);
+    const bare = buildOpsState(emptyRaw({ tables: false, ai: false, email: false, model: "m", integrationTables: false, connected: [] }), NOW);
     expect(bare.kpis.find((item) => item.key === "leads")).toMatchObject({ value: null, note: "Needs the Agent Ops tables" });
     expect(bare.sections.sales_in.count).toBeNull();
     expect(bare.sections.orders.count).toBe(0);
@@ -137,10 +137,13 @@ describe("ops catalog", () => {
   });
 
   it("counts an AI agent as online only when the model and the tables are there", () => {
-    const all = agentsOnline({ tables: true, ai: true });
-    const noAi = agentsOnline({ tables: true, ai: false });
-    const noTables = agentsOnline({ tables: false, ai: true });
+    const connected = ["shippo", "google_ads", "google_business"];
+    const all = agentsOnline({ tables: true, ai: true, connected });
+    const noAi = agentsOnline({ tables: true, ai: false, connected });
+    const noTables = agentsOnline({ tables: false, ai: true, connected });
     expect(all).toBe(AGENTS.filter((agent) => agent.mode !== "not_connected").length);
+    // The shipping and ads steps need their service connected under Settings.
+    expect(agentsOnline({ tables: true, ai: true })).toBe(all - 2);
     expect(noAi).toBeLessThan(all);
     expect(noTables).toBeLessThan(noAi);
   });

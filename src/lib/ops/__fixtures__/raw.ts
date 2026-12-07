@@ -33,7 +33,7 @@ function order(n: number, patch: Record<string, unknown>): Record<string, unknow
 
 /** Rows shaped like the database returns them. Used only by tests. */
 export function fixtureRaw(): RawOps {
-  const raw = emptyRaw({ tables: true, ai: true, email: true, model: "test/model" });
+  const raw = emptyRaw({ tables: true, ai: true, email: true, model: "test/model", integrationTables: true, connected: ["shippo"] });
   raw.orders = [
     order(1, { paid_at: at(1), total_cents: 2985 }),
     order(2, { paid_at: at(5), total_cents: 3995, order_type: "evaluation", service_type: "evaluation", service: "course_by_course" }),
