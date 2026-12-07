@@ -1,6 +1,9 @@
 import { BUSINESS_TIME_ZONE } from "@/lib/orders/business-hours";
 import type { Db } from "@/lib/orders/storage";
+import { syncCartLeads } from "./carts";
+import { refreshAdDaysIfDue } from "./google";
 import { syncWonLeads } from "./leads";
+import { refreshTracking } from "./shippo";
 import { sendDueFollowUps } from "./outbound";
 import { check, finishRun, isMissingTable, num, orderRef, recordEvent, startRun, str, type Row } from "./store";
 
@@ -22,7 +25,7 @@ const LANE_WORDS = { translation: "translation", evaluation: "evaluation", lette
 export async function runIntakeTick(
   db: Db,
   now = new Date(),
-): Promise<{ tables: boolean; pickedUp: number; won: number; followUps: number }> {
+): Promise<{ tables: boolean; pickedUp: number; won: number; followUps: number; carts: number; reminders: number; tracking: number }> {
   const since = new Date(now.getTime() - 14 * DAY_MS).toISOString();
   const paid = await db
     .from("orders")
@@ -38,7 +41,7 @@ export async function runIntakeTick(
     .from("ops_pipeline_records")
     .select("order_id")
     .in("order_id", orders.length > 0 ? orders.map((order) => String(order.id)) : ["00000000-0000-0000-0000-000000000000"]);
-  if (isMissingTable(known.error)) return { tables: false, pickedUp: 0, won: 0, followUps: 0 };
+  if (isMissingTable(known.error)) return { tables: false, pickedUp: 0, won: 0, followUps: 0, carts: 0, reminders: 0, tracking: 0 };
   check(known.error);
   const have = new Set(((known.data as Row[] | null) ?? []).map((row) => String(row.order_id)));
   const fresh = orders.filter((order) => !have.has(String(order.id)));
@@ -67,7 +70,22 @@ export async function runIntakeTick(
 
   const won = await syncWonLeads(db);
   const followUps = await sendDueFollowUps(db, now);
-  return { tables: true, pickedUp, won, followUps };
+  // The steps below depend on Settings and the second migration. One failing never stops the tick.
+  const extra = { carts: 0, reminders: 0, tracking: 0 };
+  try {
+    const carts = await syncCartLeads(db, now);
+    extra.carts = carts.created;
+    extra.reminders = carts.reminders;
+  } catch (error) {
+    console.error(`cart leads failed: ${error instanceof Error ? error.message : "unknown"}`);
+  }
+  try {
+    extra.tracking = await refreshTracking(db, now);
+  } catch (error) {
+    console.error(`tracking refresh failed: ${error instanceof Error ? error.message : "unknown"}`);
+  }
+  await refreshAdDaysIfDue(db, now);
+  return { tables: true, pickedUp, won, followUps, ...extra };
 }
 
 /** Monday of the week that contains `date`, in the business time zone, as YYYY-MM-DD. */

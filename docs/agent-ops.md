@@ -46,15 +46,30 @@ The chat button is on the public pages. It answers price questions from the pric
 
 The contact form now also creates a lead card, unless the message names an order number.
 
+## Settings and integrations
+
+Staff connect outside services at `/admin/settings`. This needs the second migration, `supabase/migrations/20261206170000_agent_ops_integrations.sql`.
+
+Keys are encrypted with AES-256-GCM before they are stored in `ops_integrations`. That table has no policy for signed-in users, so a key cannot be read back through the Data API. The page shows only the last four characters. The encryption key comes from `OPS_SECRETS_KEY` when set, otherwise from the Supabase service key. If that value changes, stored keys become unreadable and must be entered again.
+
+| Service | What it turns on |
+| --- | --- |
+| Claude API key | The agents call the Claude API with this key. Without it they use the Vercel AI Gateway. |
+| Shippo | In Shipping, staff get a USPS rate and press Buy label. Nothing is charged before that click. The order is marked shipped, the tracking number is emailed to the customer, and tracking is checked hourly. |
+| Cart reminders | An order that sits unpaid gets a card under New lead. After the wait, a reminder email is drafted. Staff approve it by default. It can be set to send automatically, or off. A sent reminder moves the card to Contacted. Payment moves it to Won. |
+| Google Ads | Reads daily impressions, clicks and spend every six hours. It changes nothing in the account. |
+| Google Business Profile | Staff can post the Google Business piece from the Marketing section. |
+
+Each service has a check that calls the real service and shows its answer.
+
 ## Not connected
 
-These steps are listed on the Recipe tab and marked **Not connected**. They do not run and the desk shows no numbers for them.
+These are listed and marked **Not built yet** or **Not connected**. They do not run and the desk shows no numbers for them.
 
-- Google Ads and Meta ads (impressions, clicks, spend)
-- Posting to X, LinkedIn, Facebook, Instagram and Google Business, and sending the newsletter
+- Posting to X, LinkedIn, Facebook and Instagram, Meta ads, and sending the newsletter
 - Text messages
 - A contact data provider and a calendar for outbound
-- USPS labels and live tracking milestones. Staff enter the tracking number on the order page.
+- Creating Google Ads campaigns or changing budgets
 - The after-delivery rating email. The customer rating tile stays empty.
 - Correction triage (our error or a customer change), and a training set or model switch from the weekly run
 
@@ -65,6 +80,7 @@ These steps are listed on the Recipe tab and marked **Not connected**. They do n
 | `src/lib/ops/agents.ts`, `sections.ts` | The agents, recipe steps, sections and colors |
 | `src/lib/ops/state.ts`, `load.ts` | Everything the desk shows, built from database rows |
 | `src/lib/ops/approvals.ts` | The human gates and what runs after each |
+| `src/lib/ops/integrations.ts`, `shippo.ts`, `google.ts`, `carts.ts` | Stored keys, labels, Google reports and posts, cart leads |
 | `src/lib/ops/leads.ts`, `outbound.ts`, `marketing.ts`, `support.ts`, `jobs.ts` | The agents |
 | `src/app/api/admin/ops/` | `state` (read) and `actions` (every button), both behind the staff check |
 | `src/app/api/support/chat/` | The public chat |

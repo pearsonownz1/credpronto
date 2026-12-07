@@ -28,6 +28,8 @@ export type Agent = {
   note?: string;
   /** False when a live step works from rules and records, without the AI model. */
   usesModel?: boolean;
+  /** The service under Settings this step needs. Without it the step shows as not connected. */
+  requires?: "shippo" | "google_ads" | "google_business";
 };
 
 export type RecipeStep = {
@@ -125,8 +127,10 @@ export const AGENTS: readonly Agent[] = [
     produces: "Google and Meta campaigns, a daily report on impressions, clicks and click rate",
     people: "Staff approve any change to the budget",
     approval: true,
-    mode: "not_connected",
-    note: "Google Ads and Meta ads accounts are not connected.",
+    mode: "live",
+    usesModel: false,
+    requires: "google_ads",
+    note: "Reads the daily Google Ads report once Google Ads is connected under Settings. It does not create campaigns or change a budget. Meta ads are not connected.",
   },
   {
     id: "content_channels",
@@ -139,7 +143,7 @@ export const AGENTS: readonly Agent[] = [
     people: "No approval needed",
     approval: false,
     mode: "live",
-    note: "Writes the copy. Sending the newsletter and posting to Google Business are not connected.",
+    note: "Writes the copy. Staff can post the Google Business piece once that is connected under Settings. Sending the newsletter is not connected.",
   },
   // 2. Sales, inbound
   {
@@ -176,6 +180,19 @@ export const AGENTS: readonly Agent[] = [
     startsWhen: "The lead replies and wants a quote",
     produces: "A quote and a link to order. Card moves to Opportunity.",
     people: "Staff approve the quote before it is sent",
+    approval: true,
+    mode: "live",
+    usesModel: false,
+  },
+  {
+    id: "cart_reminder",
+    name: "Cart reminder agent",
+    section: "sales_in",
+    step: 2,
+    actor: "claude",
+    startsWhen: "Someone starts an order and has not paid",
+    produces: "A card under New lead, then a reminder email. Card moves to Contacted.",
+    people: "Staff approve each reminder, unless Settings says to send them automatically",
     approval: true,
     mode: "live",
     usesModel: false,
@@ -323,8 +340,10 @@ export const AGENTS: readonly Agent[] = [
     produces: "A printed certified copy, a USPS Priority label, a tracking number and a tracking email",
     people: "Staff check the printout and seal the envelope",
     approval: true,
-    mode: "not_connected",
-    note: "USPS labels are not connected. Staff print, mail and enter the tracking number on the order page.",
+    mode: "live",
+    usesModel: false,
+    requires: "shippo",
+    note: "Once Shippo is connected under Settings, staff press Buy label, the tracking number is emailed, and tracking updates hourly. Staff still print and mail the copy.",
   },
   {
     id: "complete",
@@ -489,9 +508,10 @@ export function agentsInStep(step: number): Agent[] {
  * Agents that can do work right now. A Claude agent needs the AI model and the Agent Ops tables.
  * Steps a person does, and steps the order pipeline already runs, count as online.
  */
-export function agentsOnline(setup: { tables: boolean; ai: boolean }): number {
+export function agentsOnline(setup: { tables: boolean; ai: boolean; connected?: readonly string[] }): number {
   return AGENTS.filter((agent) => {
     if (agent.mode === "not_connected") return false;
+    if (agent.requires && !(setup.connected ?? []).includes(agent.requires)) return false;
     if (agent.mode === "live") return setup.tables && (agent.actor !== "claude" || agent.usesModel === false || setup.ai);
     return true;
   }).length;

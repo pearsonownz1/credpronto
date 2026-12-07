@@ -41,10 +41,10 @@ test("staff open the desk from the admin menu and see every section, with no mad
   await desk.getByRole("tab", { name: "Recipe" }).click();
   await expect(page).toHaveURL(/#recipe$/);
   await expect(page.getByTestId("ops-big-picture")).toContainText("Both lanes end in a paid order");
-  await expect(desk.locator(".ops-agent")).toHaveCount(30);
+  await expect(desk.locator(".ops-agent")).toHaveCount(31);
 
   await desk.getByRole("tab", { name: "Agents" }).click();
-  await expect(desk.locator(".ops-agent")).toHaveCount(30);
+  await expect(desk.locator(".ops-agent")).toHaveCount(31);
 
   // The live feed can be paused.
   const live = desk.getByRole("switch", { name: "Live feed" });
@@ -68,4 +68,21 @@ test("the public site offers the support chat and says so when it is unavailable
   await page.getByTestId("support-chat-input").fill("How much is a translation?");
   await page.getByTestId("support-chat").getByRole("button", { name: "Send", exact: true }).click();
   await expect(page.getByTestId("support-chat").getByRole("alert")).toContainText("Chat is not available right now");
+});
+
+test("settings lists the services to connect, with key fields that hide what is typed", async ({ page }) => {
+  await signIn(page, "admin@credpronto.com", "/admin");
+  await expect(page.getByTestId("admin-orders")).toBeVisible();
+  await page.goto("/admin/settings");
+  const settings = page.getByTestId("integration-settings");
+  await expect(settings).toBeVisible();
+  for (const id of ["anthropic", "shippo", "cart_reminders", "google_ads", "google_business", "x", "linkedin", "meta", "sms"]) {
+    await expect(page.getByTestId(`integration-${id}`)).toBeVisible();
+  }
+  await expect(page.getByTestId("integration-anthropic").getByLabel("API key *")).toHaveAttribute("type", "password");
+  await expect(page.getByTestId("integration-shippo").getByLabel("API token *")).toHaveAttribute("type", "password");
+  await expect(page.getByTestId("integration-x")).toContainText("Not built yet");
+  // Mock mode has no database, so the page says settings cannot be saved and the buttons are off.
+  await expect(page.getByTestId("integration-tables-missing")).toBeVisible();
+  await expect(page.getByTestId("integration-anthropic").getByRole("button", { name: "Save and check" })).toBeDisabled();
 });

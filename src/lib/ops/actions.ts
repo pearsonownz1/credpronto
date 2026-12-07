@@ -2,6 +2,12 @@ import { z } from "zod";
 import { HttpError } from "@/lib/orders/errors";
 import type { Db } from "@/lib/orders/storage";
 import { decideApproval, retryApproval, type Staff } from "./approvals";
+import { fetchAdDays, postGoogleBusiness } from "./google";
+import { integrationById, isIntegrationId } from "./integration-catalog";
+import { testIntegration } from "./integration-tests";
+import { removeIntegration, saveIntegration } from "./integrations";
+import { forgetClaudeKey } from "./model";
+import { buyLabel, ratesForOrder } from "./shippo";
 import { runIntakeTick, runWeeklyLearning } from "./jobs";
 import { captureLead, draftOutreach, draftQuote, LEAD_SERVICES } from "./leads";
 import { draftBlog, draftFollowOns, markPublished } from "./marketing";
@@ -49,6 +55,13 @@ export const actionSchema = z.discriminatedUnion("action", [
   }),
   z.object({ action: z.literal("score_prospects") }),
   z.object({ action: z.literal("draft_sequence"), contactId: id }),
+  z.object({ action: z.literal("save_integration"), id: z.string().max(40), values: z.record(z.string().max(40), z.string().max(2000)) }),
+  z.object({ action: z.literal("test_integration"), id: z.string().max(40) }),
+  z.object({ action: z.literal("remove_integration"), id: z.string().max(40) }),
+  z.object({ action: z.literal("get_rates"), orderId: id }),
+  z.object({ action: z.literal("buy_label"), orderId: id, rateId: text(80) }),
+  z.object({ action: z.literal("post_google_business"), pieceId: id }),
+  z.object({ action: z.literal("refresh_ads") }),
   z.object({ action: z.literal("run_intake") }),
   z.object({ action: z.literal("run_learning") }),
 ]);
@@ -60,6 +73,8 @@ export type ActionResult = {
   message: string;
   /** Work to finish after the response is sent. */
   later?: () => Promise<void>;
+  /** Extra data for the button that asked, such as shipping rates. */
+  data?: unknown;
 };
 
 export function parseAction(body: unknown): OpsAction {
@@ -150,10 +165,52 @@ export async function performAction(db: Db, action: OpsAction, staff: Staff): Pr
     case "draft_sequence":
       await draftSequence(db, action.contactId);
       return { message: "Sequence drafted. It is waiting for approval." };
+    case "save_integration": {
+      if (!isIntegrationId(action.id)) throw new HttpError("Unknown service.", 400);
+      await saveIntegration(db, action.id, action.values, staff);
+      forgetClaudeKey();
+      await recordEvent(db, { section: "overview", actor: staff.name, kind: "human", text: `Saved the ${integrationById(action.id).name} settings`, action: "integration.saved", actorId: staff.userId });
+      if (!integrationById(action.id).testable) return { message: "Saved." };
+      const result = await testIntegration(db, action.id);
+      return { message: result.ok ? `Saved. ${result.message}` : `Saved, but the check failed: ${result.message}` };
+    }
+    case "test_integration": {
+      if (!isIntegrationId(action.id)) throw new HttpError("Unknown service.", 400);
+      const result = await testIntegration(db, action.id);
+      if (!result.ok) throw new HttpError(result.message, 409);
+      return { message: result.message };
+    }
+    case "remove_integration": {
+      if (!isIntegrationId(action.id)) throw new HttpError("Unknown service.", 400);
+      await removeIntegration(db, action.id);
+      forgetClaudeKey();
+      await recordEvent(db, { section: "overview", actor: staff.name, kind: "human", text: `Removed the ${integrationById(action.id).name} settings`, action: "integration.removed", actorId: staff.userId });
+      return { message: "Removed. The stored keys are deleted." };
+    }
+    case "get_rates": {
+      const rates = await ratesForOrder(db, action.orderId);
+      return { message: "Rates loaded. Nothing has been bought.", data: { rates } };
+    }
+    case "buy_label": {
+      const label = await buyLabel(db, { orderId: action.orderId, rateId: action.rateId, staff });
+      return {
+        message: `Label bought. Tracking ${label.trackingNumber ?? "not returned"}. ${label.emailed ? "The customer was emailed." : "The customer was not emailed."}`,
+        data: label,
+      };
+    }
+    case "post_google_business":
+      await postGoogleBusiness(db, { pieceId: action.pieceId, staff });
+      return { message: "Posted to Google Business." };
+    case "refresh_ads": {
+      const days = await fetchAdDays(db);
+      return { message: `Read ${days} day${days === 1 ? "" : "s"} from Google Ads.` };
+    }
     case "run_intake": {
       const result = await runIntakeTick(db);
       if (!result.tables) throw new HttpError("The Agent Ops tables have not been created yet.", 503);
-      return { message: `Intake checked: ${result.pickedUp} picked up, ${result.won} card${result.won === 1 ? "" : "s"} moved to Won.` };
+      return {
+        message: `Checked: ${result.pickedUp} order${result.pickedUp === 1 ? "" : "s"} picked up, ${result.carts} new cart card${result.carts === 1 ? "" : "s"}, ${result.reminders} reminder${result.reminders === 1 ? "" : "s"} drafted, ${result.won} card${result.won === 1 ? "" : "s"} moved to Won.`,
+      };
     }
     case "run_learning": {
       const result = await runWeeklyLearning(db);

@@ -5,6 +5,7 @@ import { isSectionId, SECTION_IDS, type SectionId } from "./sections";
 import { money, num, orderRef, str, type Row } from "./store";
 import type {
   ApprovalKind,
+  OpsAdDay,
   OpsAgentState,
   OpsApproval,
   OpsCorrection,
@@ -18,6 +19,7 @@ import type {
   OpsPiece,
   OpsSectionState,
   OpsSetup,
+  OpsShipment,
   OpsState,
   OpsTicket,
 } from "./types";
@@ -48,6 +50,8 @@ export type RawOps = {
   organizations: Row[];
   contacts: Row[];
   learning: Row[];
+  shipments: Row[];
+  adDays: Row[];
 };
 
 export function emptyRaw(setup: OpsSetup): RawOps {
@@ -71,6 +75,8 @@ export function emptyRaw(setup: OpsSetup): RawOps {
     organizations: [],
     contacts: [],
     learning: [],
+    shipments: [],
+    adDays: [],
   };
 }
 
@@ -229,7 +235,7 @@ function mapMessage(row: Row): OpsMessage {
     leadId: str(row.lead_id),
     channel: row.channel === "sms" || row.channel === "linkedin" ? row.channel : "email",
     direction: row.direction === "in" ? "in" : "out",
-    purpose: (["outreach", "quote", "sequence", "reply"] as const).find((value) => value === row.purpose) ?? "outreach",
+    purpose: (["outreach", "quote", "sequence", "reply", "cart_reminder"] as const).find((value) => value === row.purpose) ?? "outreach",
     subject: str(row.subject),
     body: String(row.body ?? ""),
     status: String(row.status),
@@ -309,7 +315,7 @@ export function buildOpsState(raw: RawOps, now = new Date()): OpsState {
   }
   const leads: OpsLead[] = raw.leads.map((row) => ({
     id: String(row.id),
-    source: (["form", "chat", "outbound", "manual"] as const).find((value) => value === row.source) ?? "manual",
+    source: (["form", "chat", "outbound", "manual", "cart"] as const).find((value) => value === row.source) ?? "manual",
     stage: (["new", "contacted", "opportunity", "won", "lost"] as const).find((value) => value === row.stage) ?? "new",
     name: String(row.name),
     email: str(row.email),
@@ -361,7 +367,7 @@ export function buildOpsState(raw: RawOps, now = new Date()): OpsState {
     title: String(row.title),
     body: String(row.body),
     status:
-      (["pending_approval", "approved", "sent_back", "ready", "published"] as const).find((value) => value === row.status) ??
+      (["pending_approval", "approved", "sent_back", "ready", "published", "posted"] as const).find((value) => value === row.status) ??
       "pending_approval",
     parentId: str(row.parent_id),
     publishedUrl: str(row.published_url),
@@ -429,6 +435,30 @@ export function buildOpsState(raw: RawOps, now = new Date()): OpsState {
     createdAt: iso(row.created_at),
     stats: (row.stats && typeof row.stats === "object" ? row.stats : {}) as Record<string, unknown>,
   }));
+
+  const shipments: OpsShipment[] = raw.shipments.map((row) => ({
+    id: String(row.id),
+    orderId: String(row.order_id),
+    orderRef: orderRef(String(row.order_id)),
+    service: str(row.service),
+    amountCents: num(row.amount_cents),
+    trackingNumber: str(row.tracking_number),
+    trackingUrl: str(row.tracking_url),
+    labelUrl: str(row.label_url),
+    trackingStatus: str(row.tracking_status),
+    trackingDetail: str(row.tracking_detail),
+    deliveredAt: str(row.delivered_at),
+    boughtByName: str(row.bought_by_name),
+    createdAt: iso(row.created_at),
+  }));
+  const adDays: OpsAdDay[] = raw.adDays
+    .map((row) => ({
+      day: String(row.day),
+      impressions: num(row.impressions) ?? 0,
+      clicks: num(row.clicks) ?? 0,
+      costCents: num(row.cost_cents) ?? 0,
+    }))
+    .sort((a, b) => b.day.localeCompare(a.day));
 
   const allApprovals = raw.approvals.map(mapApproval).filter((item): item is OpsApproval => item != null);
   const approvals = allApprovals
@@ -598,7 +628,7 @@ export function buildOpsState(raw: RawOps, now = new Date()): OpsState {
     const latest = runs[0];
     const fromFeed = events.find((event) => event.who === agent.name);
     let status: OpsAgentState["status"] = "idle";
-    if (agent.mode === "not_connected") status = "off";
+    if (agent.mode === "not_connected" || (agent.requires && !raw.setup.connected.includes(agent.requires))) status = "off";
     else if (agent.id === "translation" && (counts.production ?? 0) > 0) status = "running";
     else if (latest) {
       const state = String(latest.status);
@@ -633,8 +663,10 @@ export function buildOpsState(raw: RawOps, now = new Date()): OpsState {
     orders,
     corrections,
     learning,
+    shipments,
+    adDays,
     status: {
-      agentsOnline: agentsOnline({ tables: raw.setup.tables, ai: raw.setup.ai }),
+      agentsOnline: agentsOnline({ tables: raw.setup.tables, ai: raw.setup.ai, connected: raw.setup.connected }),
       agentsTotal: AGENTS.length,
       eventsPerMinute: events.filter((event) => nowMs - new Date(event.t).getTime() <= 60_000).length,
     },

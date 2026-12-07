@@ -1218,3 +1218,45 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* The same tokens for a page that sits inside the admin shell, such as Settings. */
+.ops-page {
+  --acc: #4f6bed;
+  --acc2: #3d56d4;
+  --bg: #ffffff;
+  --bg2: #f8fafc;
+  --text: #1e293b;
+  --mute: #5b6b80;
+  --dim: #7b8a9b;
+  --line: #e8edf3;
+  --line2: #d5dde6;
+  --green: #15803d;
+  --amber: #b45309;
+  --red: #b42318;
+  --r: 10px;
+  --c: var(--acc);
+  --w: #eef2ff;
+  max-width: 920px;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.ops-page p,
+.ops-page h1,
+.ops-page h3 {
+  margin: 0;
+}
+.ops-page input,
+.ops-page select,
+.ops-page button {
+  font: inherit;
+  color: inherit;
+}
+.ops-page code {
+  font-size: 12px;
+}
+.ops-rates {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}

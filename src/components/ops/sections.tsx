@@ -12,6 +12,17 @@ import {
 } from "@/lib/ops/catalog";
 import type { SectionId } from "@/lib/ops/sections";
 import type { LeadStage, OpsLead, OpsMessage, OpsOrder, OpsTicket } from "@/lib/ops/types";
+
+type Rate = { rateId: string; service: string; token: string; amountCents: number; days: number | null };
+
+const TRACK_WORDS: Record<string, string> = {
+  PRE_TRANSIT: "Label created",
+  TRANSIT: "In transit",
+  DELIVERED: "Delivered",
+  RETURNED: "Returned",
+  FAILURE: "Delivery problem",
+  UNKNOWN: "No scan yet",
+};
 import {
   Activity,
   Approvals,
@@ -113,6 +124,7 @@ const PIECE_WORDS: Record<string, string> = {
   sent_back: "Sent back",
   ready: "Ready to use",
   published: "Published",
+  posted: "Posted",
 };
 
 export function MarketingSection() {
@@ -121,6 +133,10 @@ export function MarketingSection() {
   const [open, setOpen] = useState<string | null>(null);
   const [urls, setUrls] = useState<Record<string, string>>({});
   const pieces = state.pieces;
+  const adsOn = state.setup.connected.includes("google_ads");
+  const businessOn = state.setup.connected.includes("google_business");
+  const ads = state.adDays;
+  const total = ads.reduce((sum, day) => ({ impressions: sum.impressions + day.impressions, clicks: sum.clicks + day.clicks, costCents: sum.costCents + day.costCents }), { impressions: 0, clicks: 0, costCents: 0 });
   return (
     <Page section="marketing" needsTables="Marketing">
       <Metrics
@@ -146,9 +162,62 @@ export function MarketingSection() {
         </form>
         <p className="ops-dim" style={{ marginTop: 8 }}>
           The draft waits for staff. After you publish the approved post on the site, record its address below and the X, social and
-          content channel agents draft from it. Impressions, clicks and ad spend are not shown because no ads or social account is
-          connected.
+          content channel agents draft from it.
         </p>
+      </Card>
+      <Card
+        kicker="Google Ads, last 7 days"
+        right={
+          adsOn ? (
+            <button type="button" className="ops-btn small ghost" disabled={busy} onClick={() => act({ action: "refresh_ads" })}>
+              Read the report now
+            </button>
+          ) : (
+            <a href="/admin/settings">Connect Google Ads in Settings</a>
+          )
+        }
+      >
+        {!adsOn ? (
+          <Empty>Google Ads is not connected, so no impressions, clicks or spend are shown.</Empty>
+        ) : ads.length === 0 ? (
+          <Empty>No report has been read yet. It refreshes every six hours.</Empty>
+        ) : (
+          <>
+            <Metrics
+              items={[
+                { label: "impressions", value: total.impressions.toLocaleString("en-US") },
+                { label: "clicks", value: total.clicks.toLocaleString("en-US") },
+                { label: "click rate", value: total.impressions > 0 ? `${((total.clicks / total.impressions) * 100).toFixed(2)}%` : "—" },
+                { label: "ad spend", value: dollars(total.costCents) },
+              ]}
+            />
+            <div className="ops-table-wrap" style={{ marginTop: 8 }}>
+              <table className="ops-table">
+                <thead>
+                  <tr>
+                    <th>Day</th>
+                    <th className="ops-num">Impressions</th>
+                    <th className="ops-num">Clicks</th>
+                    <th className="ops-num">Click rate</th>
+                    <th className="ops-num">Spend</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ads.map((day) => (
+                    <tr key={day.day}>
+                      <td>{day.day}</td>
+                      <td className="ops-num">{day.impressions.toLocaleString("en-US")}</td>
+                      <td className="ops-num">{day.clicks.toLocaleString("en-US")}</td>
+                      <td className="ops-num">{day.impressions > 0 ? `${((day.clicks / day.impressions) * 100).toFixed(2)}%` : "—"}</td>
+                      <td className="ops-num">{dollars(day.costCents)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="ops-dim" style={{ marginTop: 6 }}>Read-only. The desk does not create campaigns or change a budget.</p>
+          </>
+        )}
       </Card>
       <Card kicker="Pieces">
         {pieces.length === 0 ? (
@@ -177,6 +246,17 @@ export function MarketingSection() {
                   </>
                 ) : null}
                 {open === piece.id ? <pre className="ops-pre">{piece.body}</pre> : null}
+                {piece.channel === "google_business" && piece.status === "ready" ? (
+                  <div className="ops-approval-actions">
+                    {businessOn ? (
+                      <button type="button" className="ops-btn small" disabled={busy} onClick={() => act({ action: "post_google_business", pieceId: piece.id })}>
+                        Post to Google Business
+                      </button>
+                    ) : (
+                      <a href="/admin/settings">Connect Google Business in Settings to post this</a>
+                    )}
+                  </div>
+                ) : null}
                 {piece.channel === "blog" && piece.status === "approved" ? (
                   <form
                     className="ops-approval-actions"
@@ -233,7 +313,7 @@ function MessageList({ messages }: { messages: OpsMessage[] }) {
           <small>
             {message.direction === "in"
               ? "Reply from the lead"
-              : `${message.purpose === "quote" ? "Quote" : message.purpose === "sequence" ? `Sequence step ${message.sequenceStep ?? ""}` : "First message"} · ${message.channel} · ${MESSAGE_WORDS[message.status] ?? message.status}`}
+              : `${message.purpose === "quote" ? "Quote" : message.purpose === "sequence" ? `Sequence step ${message.sequenceStep ?? ""}` : message.purpose === "cart_reminder" ? "Checkout reminder" : "First message"} · ${message.channel} · ${MESSAGE_WORDS[message.status] ?? message.status}`}
             {message.sentAt ? ` · ${dayTime(message.sentAt)}` : ""}
           </small>
           {message.subject ? <b>{message.subject}</b> : null}
@@ -250,10 +330,10 @@ function LeadPanel({ lead }: { lead: OpsLead }) {
   const { act, busy } = useDesk();
   const quote = useForm({ service: "translation", quantity: "1", mail: false as boolean, notarization: false as boolean });
   const [reply, setReply] = useState("");
-  const hasOutreach = lead.messages.some((message) => message.purpose === "outreach" || message.purpose === "sequence");
+  const hasOutreach = lead.source === "cart" || lead.messages.some((message) => message.purpose === "outreach" || message.purpose === "sequence");
   return (
     <div className="ops-cols">
-      <Card kicker={lead.source === "outbound" ? "Outbound lead" : "Inbound lead"} title={lead.name}>
+      <Card kicker={lead.source === "outbound" ? "Outbound lead" : lead.source === "cart" ? "Started an order" : "Inbound lead"} title={lead.name}>
         <table className="ops-table">
           <tbody>
             <tr>
@@ -291,7 +371,7 @@ function LeadPanel({ lead }: { lead: OpsLead }) {
               <tr>
                 <td className="ops-mute">Order</td>
                 <td>
-                  <a href={`/admin/orders/${lead.orderId}`}>Open the paid order</a>
+                  <a href={`/admin/orders/${lead.orderId}`}>{lead.stage === "won" ? "Open the paid order" : "Open the unpaid order"}</a>
                 </td>
               </tr>
             ) : null}
@@ -808,41 +888,103 @@ export function QaSection() {
   );
 }
 
+function MailRow({ order }: { order: OpsOrder }) {
+  const { state, run, busy } = useDesk();
+  const [rates, setRates] = useState<Rate[] | null>(null);
+  const shippo = state.setup.connected.includes("shippo");
+  return (
+    <li style={{ display: "block" }}>
+      <div className="ops-row" style={{ borderBottom: 0, padding: 0 }}>
+        <div className="ops-grow">
+          <OrderLink order={order} /> · {order.customer}
+          <div className="ops-dim">
+            {order.mail?.cityState ?? "Address on the order page"} · {STATUS_WORDS[order.status] ?? order.status}
+          </div>
+        </div>
+        {shippo ? (
+          <button
+            type="button"
+            className="ops-btn small ghost"
+            disabled={busy}
+            onClick={async () => {
+              const result = await run({ action: "get_rates", orderId: order.id });
+              const found = (result.data as { rates?: Rate[] } | undefined)?.rates;
+              setRates(result.ok && found ? found : null);
+            }}
+          >
+            Get USPS rate
+          </button>
+        ) : null}
+        <a className="ops-btn small ghost" href={`/admin/orders/${order.id}`}>
+          Enter tracking by hand
+        </a>
+      </div>
+      {rates ? (
+        <div className="ops-rates">
+          {rates.map((rate) => (
+            <div className="ops-row" key={rate.rateId} style={{ padding: "4px 0" }}>
+              <span className="ops-grow">
+                {rate.service}
+                {rate.days ? <span className="ops-dim"> · about {rate.days} day{rate.days === 1 ? "" : "s"}</span> : null}
+              </span>
+              <b>{dollars(rate.amountCents)}</b>
+              <button
+                type="button"
+                className="ops-btn small"
+                disabled={busy}
+                data-testid="buy-label"
+                onClick={async () => {
+                  if (!window.confirm(`Buy this USPS label for ${dollars(rate.amountCents)}? Shippo charges your account.`)) return;
+                  const result = await run({ action: "buy_label", orderId: order.id, rateId: rate.rateId });
+                  if (result.ok) setRates(null);
+                }}
+              >
+                Buy label
+              </button>
+            </div>
+          ))}
+          <p className="ops-dim">Nothing is charged until you press Buy label.</p>
+        </div>
+      ) : null}
+    </li>
+  );
+}
+
 export function ShippingSection() {
   const { state } = useDesk();
   const toMail = state.orders.filter(waitsForMail);
   const shipped = state.orders.filter((order) => order.mail?.status === "shipped").slice(0, 25);
+  const labels = new Map(state.shipments.map((shipment) => [shipment.orderId, shipment]));
+  const shippo = state.setup.connected.includes("shippo");
   return (
     <Page section="shipping">
       <Metrics
         items={[
           { label: "to mail", value: toMail.length },
           { label: "shipped", value: shipped.length },
+          { label: "labels in transit", value: state.shipments.filter((shipment) => shipment.trackingStatus === "TRANSIT").length },
+          { label: "labels delivered", value: state.shipments.filter((shipment) => shipment.deliveredAt).length },
         ]}
       />
+      {!shippo ? (
+        <p className="ops-notice">
+          <strong>Shippo is not connected.</strong> <a href="/admin/settings">Add the Shippo key in Settings</a> to get USPS rates and buy labels
+          here. Until then, staff enter the tracking number on the order page.
+        </p>
+      ) : null}
       <Card kicker="To print and mail">
         {toMail.length === 0 ? (
           <Empty>No hard copies are waiting to be mailed.</Empty>
         ) : (
           <ul className="ops-list">
             {toMail.map((order) => (
-              <li key={order.id}>
-                <div className="ops-grow">
-                  <OrderLink order={order} /> · {order.customer}
-                  <div className="ops-dim">
-                    {order.mail?.cityState ?? "Address on the order page"} · {STATUS_WORDS[order.status] ?? order.status}
-                  </div>
-                </div>
-                <a className="ops-btn small ghost" href={`/admin/orders/${order.id}`}>
-                  Enter tracking
-                </a>
-              </li>
+              <MailRow key={order.id} order={order} />
             ))}
           </ul>
         )}
         <p className="ops-dim" style={{ marginTop: 8 }}>
-          Staff check the printout, seal the envelope and enter the tracking number on the order page. Live tracking milestones are not
-          shown because USPS is not connected.
+          Staff check the printout and seal the envelope. Buying a label marks the order shipped and emails the tracking number to the
+          customer.
         </p>
       </Card>
       <Card kicker="Shipped">
@@ -855,23 +997,53 @@ export function ShippingSection() {
                 <tr>
                   <th>Order</th>
                   <th>Customer</th>
-                  <th>Carrier</th>
                   <th>Tracking</th>
+                  <th>Status</th>
+                  <th>Label</th>
                   <th>Shipped</th>
                 </tr>
               </thead>
               <tbody>
-                {shipped.map((order) => (
-                  <tr key={order.id}>
-                    <td>
-                      <OrderLink order={order} />
-                    </td>
-                    <td>{order.customer}</td>
-                    <td>{order.mail?.carrier ?? "—"}</td>
-                    <td>{order.mail?.tracking ?? "—"}</td>
-                    <td>{dayTime(order.mail?.shippedAt ?? null)}</td>
-                  </tr>
-                ))}
+                {shipped.map((order) => {
+                  const label = labels.get(order.id);
+                  return (
+                    <tr key={order.id}>
+                      <td>
+                        <OrderLink order={order} />
+                      </td>
+                      <td>{order.customer}</td>
+                      <td>
+                        {label?.trackingUrl ? (
+                          <a href={label.trackingUrl} target="_blank" rel="noreferrer">
+                            {order.mail?.tracking ?? "Track"}
+                          </a>
+                        ) : (
+                          (order.mail?.tracking ?? "—")
+                        )}
+                        <div className="ops-dim">{order.mail?.carrier ?? ""}</div>
+                      </td>
+                      <td>
+                        {label ? (TRACK_WORDS[label.trackingStatus ?? "UNKNOWN"] ?? "No scan yet") : <span className="ops-dim">Entered by hand</span>}
+                        {label?.trackingDetail ? <div className="ops-dim">{label.trackingDetail}</div> : null}
+                      </td>
+                      <td>
+                        {label?.labelUrl ? (
+                          <a href={label.labelUrl} target="_blank" rel="noreferrer">
+                            Print label
+                          </a>
+                        ) : (
+                          "—"
+                        )}
+                        {label ? (
+                          <div className="ops-dim">
+                            {dollars(label.amountCents)} · {label.boughtByName}
+                          </div>
+                        ) : null}
+                      </td>
+                      <td>{dayTime(order.mail?.shippedAt ?? null)}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

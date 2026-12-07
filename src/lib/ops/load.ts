@@ -1,4 +1,6 @@
 import type { Db } from "@/lib/orders/storage";
+import { DEFAULT_CLAUDE_MODEL } from "./integration-catalog";
+import { integrationViews } from "./integrations";
 import { aiConfigured, opsModelId } from "./model";
 import { buildOpsState, emptyRaw, FEED_LIMIT, type RawOps } from "./state";
 import { isMissingTable, str, type Row } from "./store";
@@ -17,6 +19,8 @@ export function opsSetup(tables: boolean): OpsSetup {
     ai: aiConfigured(),
     email: Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM),
     model: opsModelId(),
+    integrationTables: false,
+    connected: [],
   };
 }
 
@@ -46,6 +50,8 @@ export async function loadRawOps(db: Db, now = new Date()): Promise<RawOps> {
   const weekAgo = new Date(now.getTime() - 7 * DAY_MS).toISOString();
   const monthAgo = new Date(now.getTime() - 30 * DAY_MS).toISOString();
   const missing = { value: false };
+  // The integrations migration is separate. Its tables can be missing while the rest work.
+  const missingIntegrations = { value: false };
 
   const [
     paidOrders,
@@ -63,6 +69,9 @@ export async function loadRawOps(db: Db, now = new Date()): Promise<RawOps> {
     pieces,
     organizations,
     learning,
+    shipments,
+    adDays,
+    views,
   ] = await Promise.all([
     db.from("orders").select(ORDER_COLUMNS).not("paid_at", "is", null).order("paid_at", { ascending: false }).limit(150),
     db
@@ -95,6 +104,9 @@ export async function loadRawOps(db: Db, now = new Date()): Promise<RawOps> {
     db.from("ops_marketing_pieces").select("*").order("created_at", { ascending: false }).limit(120),
     db.from("ops_organizations").select("*").order("created_at", { ascending: false }).limit(200),
     db.from("ops_learning_runs").select("*").order("week_start", { ascending: false }).limit(12),
+    db.from("ops_shipments").select("*").order("created_at", { ascending: false }).limit(60),
+    db.from("ops_ad_days").select("*").order("day", { ascending: false }).limit(14),
+    integrationViews(db).catch(() => ({ tables: false, items: [] })),
   ]);
 
   const orderMap = new Map<string, Row>();
@@ -141,8 +153,19 @@ export async function loadRawOps(db: Db, now = new Date()): Promise<RawOps> {
     organizations: organizationRows,
     contacts: opsRows(contacts, missing),
     learning: opsRows(learning, missing),
+    shipments: opsRows(shipments, missingIntegrations),
+    adDays: opsRows(adDays, missingIntegrations),
   };
-  raw.setup = opsSetup(!missing.value);
+  const connected = views.items.filter((item) => item.configured).map((item) => item.id as string);
+  const claude = views.items.find((item) => item.id === "anthropic" && item.configured);
+  const setup = opsSetup(!missing.value);
+  raw.setup = {
+    ...setup,
+    ai: setup.ai || Boolean(claude),
+    model: claude ? claude.config.model || DEFAULT_CLAUDE_MODEL : setup.model,
+    integrationTables: views.tables && !missingIntegrations.value,
+    connected,
+  };
   return raw;
 }
 

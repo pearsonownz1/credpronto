@@ -117,7 +117,9 @@ async function executeLeadEmail(db: Db, approval: Row, stage: "contacted" | "opp
     event:
       stage === "opportunity"
         ? `Created opportunity for ${name} · $${((quoteCents ?? 0) / 100).toFixed(2)}`
-        : `Contacted ${name} by email`,
+        : approval.kind === "cart_reminder"
+          ? `Reminded ${name} to finish checkout`
+          : `Contacted ${name} by email`,
   };
 }
 
@@ -180,6 +182,7 @@ async function executePiece(db: Db, approval: Row): Promise<Outcome> {
 async function execute(db: Db, approval: Row): Promise<Outcome> {
   switch (approval.kind as ApprovalKind) {
     case "outreach_message":
+    case "cart_reminder":
       return executeLeadEmail(db, approval, "contacted");
     case "quote":
       return executeLeadEmail(db, approval, "opportunity");

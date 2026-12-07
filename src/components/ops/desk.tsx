@@ -141,7 +141,7 @@ export function OpsDesk({ initial, operator }: { initial: OpsState; operator: st
     running.current = key;
   }, [state, follow, tab, open]);
 
-  const act = useCallback(
+  const run = useCallback(
     async (action: Record<string, unknown>) => {
       setBusy(true);
       try {
@@ -150,21 +150,22 @@ export function OpsDesk({ initial, operator }: { initial: OpsState; operator: st
           headers: { "content-type": "application/json", accept: "application/json" },
           body: JSON.stringify(action),
         });
-        const body = (await response.json().catch(() => null)) as { message?: string; error?: string } | null;
+        const body = (await response.json().catch(() => null)) as { message?: string; error?: string; data?: unknown } | null;
         setToast({ text: body?.message ?? body?.error ?? (response.ok ? "Done." : "That did not work."), bad: !response.ok });
         await refresh();
-        return response.ok;
+        return { ok: response.ok, data: body?.data };
       } catch {
         setToast({ text: "Could not reach the server. Nothing was changed.", bad: true });
-        return false;
+        return { ok: false, data: undefined };
       } finally {
         setBusy(false);
       }
     },
     [refresh],
   );
+  const act = useCallback(async (action: Record<string, unknown>) => (await run(action)).ok, [run]);
 
-  const desk = useMemo<Desk>(() => ({ state, act, busy, go: (id) => open("live", id) }), [state, act, busy, open]);
+  const desk = useMemo<Desk>(() => ({ state, act, run, busy, go: (id) => open("live", id) }), [state, act, run, busy, open]);
 
   const current = tab === "recipe" ? { ...sectionById("overview"), label: "Recipe", purpose: "The whole flow as a diagram" } : tab === "agents" ? { ...sectionById("overview"), label: "Agents", purpose: "Every agent, its status and its last action" } : sectionById(section);
   const events = state.events.filter((event) => eventMatchesFilter(event, filter));
@@ -212,7 +213,10 @@ export function OpsDesk({ initial, operator }: { initial: OpsState; operator: st
           <button type="button" className="ops-rail-btn" title="Agents" aria-label="Agents" aria-pressed={tab === "agents"} onClick={() => open("agents", section)}>
             <Icon name="agent" size={17} />
           </button>
-          <span className="ops-avatar" title={operator}>
+          <a className="ops-rail-btn" style={{ marginTop: "auto" }} href="/admin/settings" title="Settings and integrations" aria-label="Settings and integrations">
+            <Icon name="settings" size={17} />
+          </a>
+          <span className="ops-avatar" style={{ marginTop: 6 }} title={operator}>
             {operator.slice(0, 2).toUpperCase()}
           </span>
         </nav>
