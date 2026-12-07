@@ -15,7 +15,7 @@ type FieldErrors = {
 };
 
 const inputClass =
-  "h-11 w-full rounded-[4px] border border-[#E5E7EB] bg-white px-3 text-[15px] font-normal text-ink outline-none focus:border-[#1F5EFF]";
+  "h-11 w-full rounded-[4px] border border-[#E5E7EB] bg-white px-3 text-[15px] font-normal text-ink outline-none focus:border-[#4F6BED]";
 
 const PASSWORD_LENGTH_ERROR = "Use 8 or more characters.";
 
@@ -221,7 +221,7 @@ export function CreateAccountCard() {
         <button
           type="submit"
           disabled={busy}
-          className="inline-flex h-12 w-full items-center justify-center rounded-[4px] bg-[#1F5EFF] text-[15px] font-semibold text-white disabled:opacity-60"
+          className="inline-flex h-12 w-full items-center justify-center rounded-[4px] bg-[#4F6BED] text-[15px] font-semibold text-white disabled:opacity-60"
         >
           {busy ? "Working…" : "Create account & continue"}
         </button>
@@ -232,7 +232,7 @@ export function CreateAccountCard() {
         <button
           type="submit"
           disabled={busy}
-          className="mx-auto block w-fit bg-transparent p-0 text-center text-[14px] font-semibold text-[#1F5EFF] disabled:opacity-60"
+          className="mx-auto block w-fit bg-transparent p-0 text-center text-[14px] font-semibold text-[#4F6BED] disabled:opacity-60"
         >
           Email me a sign-in link instead
         </button>
@@ -244,7 +244,7 @@ export function CreateAccountCard() {
       ) : null}
       <div className="my-5 border-t border-[#E5E7EB]" />
       <p className="text-center text-[14px]">
-        <Link href={`/sign-in?next=${encodeURIComponent(next)}`} className="font-semibold text-[#1F5EFF]">
+        <Link href={`/sign-in?next=${encodeURIComponent(next)}`} className="font-semibold text-[#4F6BED]">
           Already have an account? Sign in
         </Link>
       </p>
@@ -281,7 +281,7 @@ function PasswordStatus({
   }
   if (line === "good") {
     return (
-      <span className="mt-1.5 flex items-center gap-1.5 text-[13px] text-[#1F5EFF]">
+      <span className="mt-1.5 flex items-center gap-1.5 text-[13px] text-[#4F6BED]">
         <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
           <path d="M3 8.5 6.2 12 13 4" />
         </svg>

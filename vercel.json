@@ -4,6 +4,14 @@
     {
       "path": "/api/cron/translation-watchdog",
       "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/cron/agent-ops",
+      "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/cron/agent-ops-weekly",
+      "schedule": "0 6 * * 1"
     }
   ]
 }

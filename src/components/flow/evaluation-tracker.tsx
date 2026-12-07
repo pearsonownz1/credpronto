@@ -26,7 +26,7 @@ function StepMark({ state }: { state: EvalStepState }) {
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
           <path
             d="M3.2 8.3 6.3 11.4 12.8 4.6"
-            stroke="#1F5EFF"
+            stroke="#4F6BED"
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -39,8 +39,8 @@ function StepMark({ state }: { state: EvalStepState }) {
     return (
       <span className="flex size-5 items-center justify-center" aria-hidden>
         <span className="relative size-2.5">
-          <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#1F5EFF] opacity-75 motion-reduce:animate-none" />
-          <span className="relative inline-flex size-2.5 rounded-full bg-[#1F5EFF]" />
+          <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#4F6BED] opacity-75 motion-reduce:animate-none" />
+          <span className="relative inline-flex size-2.5 rounded-full bg-[#4F6BED]" />
         </span>
       </span>
     );
@@ -143,7 +143,7 @@ export function EvaluationStatusColumn({
                 <StepMark state={step.state} />
                 {last ? null : (
                   <span
-                    className={`mt-1 min-h-6 w-px flex-1 ${step.state === "done" ? "bg-[#1F5EFF]" : "bg-[#E4E7EC]"}`}
+                    className={`mt-1 min-h-6 w-px flex-1 ${step.state === "done" ? "bg-[#4F6BED]" : "bg-[#E8EDF3]"}`}
                     aria-hidden
                   />
                 )}

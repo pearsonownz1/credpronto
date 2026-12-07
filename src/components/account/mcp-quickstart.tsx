@@ -179,7 +179,7 @@ export function McpQuickstart() {
           </div>
           <div className="px-[18px] py-4">
             <p className="mb-2 text-[12.5px] text-ink-muted">Add to {active.filename}</p>
-            <pre data-testid="mcp-config" className="overflow-x-auto rounded-[var(--cp-radius)] bg-[#f6f7f9] p-3 font-mono text-[12px] leading-relaxed">
+            <pre data-testid="mcp-config" className="overflow-x-auto rounded-[var(--cp-radius)] bg-[#f8fafc] p-3 font-mono text-[12px] leading-relaxed">
               {snippet}
             </pre>
           </div>

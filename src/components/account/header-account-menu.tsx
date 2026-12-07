@@ -19,7 +19,7 @@ export function HeaderAccountMenu({ account }: { account: Account }) {
         onClick={() => setOpen((value) => !value)}
         className="inline-flex items-center gap-2 text-sm font-semibold text-ink"
       >
-        <span className="inline-flex size-7 items-center justify-center rounded-full bg-[#eaf0ff] text-xs text-primary">
+        <span className="inline-flex size-7 items-center justify-center rounded-full bg-[#eef2ff] text-xs text-primary">
           {initials(account.name)}
         </span>
         <span className="max-w-40 truncate">{account.name}</span>

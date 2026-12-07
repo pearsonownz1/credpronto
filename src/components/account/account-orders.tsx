@@ -15,7 +15,7 @@ export function AccountOrders({ orders }: { orders: CustomerOrder[] }) {
           <button
             type="submit"
             data-testid="account-sign-out"
-            className="text-sm font-semibold text-[#1F5EFF]"
+            className="text-sm font-semibold text-[#4F6BED]"
           >
             Sign out
           </button>

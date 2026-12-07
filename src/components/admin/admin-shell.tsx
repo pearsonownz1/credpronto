@@ -13,13 +13,16 @@ export function AdminShell({ account, children }: { account: Account; children: 
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
+  // The Agent Ops desk fills the screen with its own rail, sidebar and status bar.
+  if (pathname === "/admin/ops" || pathname.startsWith("/admin/ops/")) return <>{children}</>;
+
   return (
-    <div className="preview-theme flex min-h-dvh bg-[#f6f7f9] text-ink">
+    <div className="preview-theme flex min-h-dvh bg-[#f8fafc] text-ink">
       {open ? (
         <button
           type="button"
           aria-label="Close menu"
-          className="fixed inset-0 z-30 bg-[#0b1220]/30 md:hidden"
+          className="fixed inset-0 z-30 bg-[#1e293b]/30 md:hidden"
           onClick={() => setOpen(false)}
         />
       ) : null}
@@ -38,7 +41,7 @@ export function AdminShell({ account, children }: { account: Account; children: 
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className={`rounded-[var(--cp-radius)] px-2.5 py-2 text-sm ${active ? "bg-[#eaf0ff] font-semibold text-primary" : "text-[#374151]"}`}
+                className={`rounded-[var(--cp-radius)] px-2.5 py-2 text-sm ${active ? "bg-[#eef2ff] font-semibold text-primary" : "text-[#374151]"}`}
               >
                 {item.label}
               </Link>
@@ -61,7 +64,7 @@ export function AdminShell({ account, children }: { account: Account; children: 
             Menu
           </button>
           <Wordmark href="/admin" />
-          <span className="inline-flex size-7 items-center justify-center rounded-full bg-[#eaf0ff] text-xs font-bold text-primary">
+          <span className="inline-flex size-7 items-center justify-center rounded-full bg-[#eef2ff] text-xs font-bold text-primary">
             {initials(account.name)}
           </span>
         </div>

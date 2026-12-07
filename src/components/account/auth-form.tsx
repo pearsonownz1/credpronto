@@ -17,7 +17,7 @@ export function SignInCreateLink() {
   const href = next ? `/sign-up?next=${encodeURIComponent(safeNextPath(next, "/translate"))}` : "/sign-up";
   return (
     <p className="text-center text-[14px]">
-      <Link href={href} className="font-semibold text-[#1F5EFF]">
+      <Link href={href} className="font-semibold text-[#4F6BED]">
         New to CredPronto? Create an account
       </Link>
     </p>

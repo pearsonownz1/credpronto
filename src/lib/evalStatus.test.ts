@@ -178,7 +178,7 @@ describe("evaluation status polling", () => {
     const source = readFileSync(new URL("../components/flow/evaluation-tracker.tsx", import.meta.url), "utf8");
     expect(source).toMatch(/animate-ping/);
     expect(source).toMatch(/motion-reduce:animate-none/);
-    expect(source).toMatch(/bg-\[#1F5EFF\]/);
+    expect(source).toMatch(/bg-\[#4F6BED\]/);
   });
 
   it("treats a released report or an approved delivery as the existing download", () => {

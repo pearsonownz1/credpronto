@@ -51,7 +51,7 @@ export function Band({
   className?: string;
 }) {
   const background =
-    tone === "white" ? "bg-white" : tone === "muted" ? "bg-[#f3f6ff]" : "bg-[#eaf0ff]";
+    tone === "white" ? "bg-white" : tone === "muted" ? "bg-[#f3f6ff]" : "bg-[#eef2ff]";
   return (
     <section id={id} aria-labelledby={labelledBy} className={background}>
       <div className={`mx-auto w-full max-w-[1280px] px-4 py-16 md:px-16 md:py-20 ${className}`}>

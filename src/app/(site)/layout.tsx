@@ -1,4 +1,5 @@
 import { ReadingHandoff } from "@/components/flow/reading-handoff";
+import { SupportChat } from "@/components/support/support-chat";
 
 export default function SiteLayout({
   children,
@@ -8,6 +9,7 @@ export default function SiteLayout({
   return (
     <div className="preview-theme flex flex-1 flex-col bg-bg text-ink">
       <ReadingHandoff>{children}</ReadingHandoff>
+      <SupportChat />
     </div>
   );
 }

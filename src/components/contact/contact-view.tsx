@@ -5,7 +5,7 @@ import { CONTACT_TO } from "@/lib/contact/validate";
 import { ContactForm } from "./contact-form";
 
 const outlineButton =
-  "inline-flex h-11 items-center justify-center rounded-[4px] border-[1.5px] border-[#1F5EFF] bg-white px-5 text-sm font-semibold text-[#1F5EFF] hover:bg-[#EEF3FF]";
+  "inline-flex h-11 items-center justify-center rounded-[4px] border-[1.5px] border-[#4F6BED] bg-white px-5 text-sm font-semibold text-[#4F6BED] hover:bg-[#EEF3FF]";
 
 export function ContactPageBody() {
   return (
@@ -31,7 +31,7 @@ export function ContactPageBody() {
                 <MailIcon />
               </IconTile>
               <div className="min-w-0 pt-0.5">
-                <a href={`mailto:${CONTACT_TO}`} className="font-semibold break-all text-ink hover:text-[#1F5EFF]">
+                <a href={`mailto:${CONTACT_TO}`} className="font-semibold break-all text-ink hover:text-[#4F6BED]">
                   {CONTACT_TO}
                 </a>
                 <p className="mt-0.5 text-sm text-ink-muted">Replies within one business day</p>
@@ -83,7 +83,7 @@ export function ContactView() {
 
 function IconTile({ children }: { children: React.ReactNode }) {
   return (
-    <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-[4px] bg-[#EEF3FF] text-[#1F5EFF]">
+    <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-[4px] bg-[#EEF3FF] text-[#4F6BED]">
       {children}
     </span>
   );

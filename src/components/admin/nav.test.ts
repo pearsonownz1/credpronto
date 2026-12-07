@@ -5,6 +5,7 @@ describe("admin nav", () => {
   it("includes the correction queue and the pre-evaluation list", () => {
     expect(ADMIN_NAV.map((item) => item.href)).toEqual([
       "/admin",
+      "/admin/ops",
       "/admin/certification",
       "/admin/review",
       "/admin/corrections",

@@ -339,7 +339,7 @@ export function FilePreview({
     open && typeof document !== "undefined"
       ? createPortal(
           <div
-            className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#0b1220]/60 p-4 sm:items-center"
+            className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#1e293b]/60 p-4 sm:items-center"
             onClick={() => setOpen(false)}
           >
             <div

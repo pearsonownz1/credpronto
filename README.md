@@ -34,5 +34,6 @@ npm run build
 | `src/proxy.ts` | Session refresh for Supabase Auth. Public pages stay open. |
 | `public/` | Static assets |
 | `supabase/migrations/` | SQL migrations. Backend owns this directory. |
+| `src/lib/ops/`, `src/components/ops/` | The Agent Ops desk at `/admin/ops`. See `docs/agent-ops.md`. |
 
 `src/lib/supabase/client.ts` is for Client Components. `src/lib/supabase/server.ts` is for Server Components, Server Actions, and Route Handlers. `createServiceClient()` uses `SUPABASE_SERVICE_ROLE_KEY` and must stay on the server.
